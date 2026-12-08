@@ -1,1 +1,140 @@
 
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petrol Pump Daily Report</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;background:#eef2f7;font-family:Arial,sans-serif;color:#172033}
+.container{max-width:550px;margin:auto}
+h2{text-align:center;color:#0759a5}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 8px #0001}
+h3{color:#0759a5;margin-top:0}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:7px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{font-size:17px;font-weight:bold;margin:10px 0}
+button{width:100%;padding:14px;border:0;border-radius:8px;color:white;font-size:16px;font-weight:bold;margin-top:10px;background:#0875cc}
+.green{background:#168348}
+.dark{background:#26364c}
+.small{font-size:13px;color:#657084}
+@media print{
+body{background:white;padding:0}
+.no-print{display:none!important}
+.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>⛽ PETROL PUMP</h2>
+<h2>DAILY PROGRESS REPORT</h2>
+
+<div class="card">
+<label>Date</label>
+<input type="date" id="date">
+</div>
+
+<div class="card">
+<h3>1. Underground Dip & Stock</h3>
+<div class="grid">
+<div><label>MS Dip</label><input id="msDip" type="number" step="any" placeholder="39.8"></div>
+<div><label>MS Stock (Ltr)</label><input id="msStock" type="number" step="any" placeholder="2858"></div>
+<div><label>HSD Dip</label><input id="hsdDip" type="number" step="any" placeholder="59.4"></div>
+<div><label>HSD Stock (Ltr)</label><input id="hsdStock" type="number" step="any" placeholder="5015"></div>
+</div>
+</div>
+
+<div class="card">
+<h3>2. Sale Details</h3>
+<label>MS Sale (Ltr)</label>
+<input id="msQty" type="number" step="any" oninput="calculate()" placeholder="800.15">
+<label>MS Rate (₹)</label>
+<input id="msRate" type="number" step="any" oninput="calculate()" placeholder="113.62">
+<div class="result">MS Amount: ₹ <span id="msAmount">0.00</span></div>
+<hr>
+<label>HSD Sale (Ltr)</label>
+<input id="hsdQty" type="number" step="any" oninput="calculate()" placeholder="721.33">
+<label>HSD Rate (₹)</label>
+<input id="hsdRate" type="number" step="any" oninput="calculate()" placeholder="99.60">
+<div class="result">HSD Amount: ₹ <span id="hsdAmount">0.00</span></div>
+</div>
+
+<div class="card">
+<h3>3. Total Sale</h3>
+<div class="result">Total: ₹ <span id="total">0.00</span></div>
+</div>
+
+<div class="card">
+<h3>4. Payment Details</h3>
+<label>Cash (₹)</label>
+<input id="cash" type="number" step="any" oninput="calculate()" placeholder="129041">
+<label>Online (₹)</label>
+<input id="online" type="number" step="any" oninput="calculate()" placeholder="33716.84">
+<div class="result">Total Collection: ₹ <span id="collection">0.00</span></div>
+<div class="result">Difference: ₹ <span id="difference">0.00</span></div>
+</div>
+
+<div class="card no-print">
+<button onclick="calculate()">Calculate Report</button>
+<button class="green" onclick="window.print()">Download / Save PDF</button>
+<button class="dark" onclick="shareWhatsApp()">Share on WhatsApp</button>
+<p class="small">PDF के लिए Print विकल्प में Save as PDF चुनें।</p>
+</div>
+</div>
+
+<script>
+document.getElementById("date").value =
+new Date().toISOString().slice(0,10);
+
+function val(id){
+return Number(document.getElementById(id).value)||0;
+}
+function money(n){
+return n.toFixed(2);
+}
+function calculate(){
+let ms=val("msQty")*val("msRate");
+let hsd=val("hsdQty")*val("hsdRate");
+let total=ms+hsd;
+let collection=val("cash")+val("online");
+document.getElementById("msAmount").textContent=money(ms);
+document.getElementById("hsdAmount").textContent=money(hsd);
+document.getElementById("total").textContent=money(total);
+document.getElementById("collection").textContent=money(collection);
+document.getElementById("difference").textContent=money(total-collection);
+return {ms,hsd,total,collection};
+}
+function reportText(){
+let r=calculate();
+return `⛽ PETROL PUMP
+DAILY PROGRESS REPORT
+
+Date: ${document.getElementById("date").value}
+
+1) Underground Dip & Stock
+MS: ${val("msDip")} = ${val("msStock")} Ltr
+HSD: ${val("hsdDip")} = ${val("hsdStock")} Ltr
+
+2) Sale
+MS: ${val("msQty")} × ${val("msRate")} = ₹${money(r.ms)}
+HSD: ${val("hsdQty")} × ${val("hsdRate")} = ₹${money(r.hsd)}
+
+3) Total Sale: ₹${money(r.total)}
+
+4) Cash: ₹${money(val("cash"))}
+5) Online: ₹${money(val("online"))}
+
+6) Total Collection: ₹${money(r.collection)}
+7) Difference: ₹${money(r.total-r.collection)}`;
+}
+function shareWhatsApp(){
+let text=encodeURIComponent(reportText());
+window.open("https://wa.me/?text="+text,"_blank");
+}
+</script>
+</body>
+</html>
+
